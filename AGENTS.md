@@ -1,130 +1,109 @@
-# Guía Universal para Agentes de IA — Jorge
+# Guía Universal para Agentes de IA — Jorge Acebes
 
-Este documento (`AGENTS.md`) es la **especificación central y universal** para cualquier Agente de Inteligencia Artificial que trabaje en este repositorio (Claude, Cursor, Copilot, Windsurf, Roo Code, Cline, Gemini/Antigravity, OpenAI Codex, Devin, etc.). Junto con `CLAUDE.md` (diseñado específicamente para el CLI de Claude Code), constituye la única fuente de verdad documental del proyecto.
+Este documento (`AGENTS.md`) es la **especificación central y universal** para cualquier agente de IA que trabaje en este repositorio (Claude, Cursor, Copilot, Windsurf, Cline, Gemini/Antigravity, Codex, etc.). Junto con [CLAUDE.md](CLAUDE.md) (orientado a Claude Code), constituye la fuente de verdad documental del proyecto.
 
-El idioma del proyecto, de la interfaz y del contenido es **español**. Responde y documenta los cambios siempre en español salvo petición expresa en contrario.
-
----
-
-## 1. Filosofía y Reglas Innegociables
-
-- **Archivo único y autocontenido (`index.html`)**:
-  - Toda la aplicación (HTML, CSS y JavaScript) vive en `index.html`.
-  - **Sin bundlers, sin frameworks, sin dependencias de compilación ni npm**.
-  - Sin imágenes externas (las imágenes del panel se generan proceduralmente en código SVG o provienen de capturas locales en `proyectos/`).
-  - Solo Google Fonts vía CDN, con tipografías de reserva del sistema.
-- **Minimalismo visual estricto**:
-  - **No hay textos de ayuda, leyendas, tooltips ni títulos en pantalla**.
-  - **No se muestran frecuencias en Hertz (Hz) ni modos de Chladni (n, m)** en la interfaz de usuario.
-  - La navegación es descubrible y puramente sensorial.
-- **Rendimiento ante todo**:
-  - El árbol fractal y la física de la arena corren simultáneamente en el hilo principal.
-  - Máximo **6.500 partículas** en la placa de Chladni.
-  - Lienzo de arena a resolución **1×** (nunca DPR 2).
-  - Cero `backdrop-filter` sobre los lienzos animados.
-  - Cero trabajo innecesario por fotograma en el mapa si la clave `netKey` no ha cambiado.
-- **Estado efímero en memoria y Deep-Linking**:
-  - **No utilizar `localStorage` ni `sessionStorage`**. Todo el estado vive en memoria durante la sesión.
-  - El hash de la URL (`#id`) se sincroniza en tiempo real al navegar para permitir enlaces directos y compartición de cualquier orbe.
+El idioma del proyecto y de la comunicación en este repositorio es **español**. Responde y documenta los cambios siempre en español salvo petición expresa en contrario.
 
 ---
 
-## 2. Mapa de Arquitectura (`index.html`)
+## 1. Visión General y Stack
 
-El código JavaScript en el bloque `<script>` sigue este orden estricto de secciones:
+Sitio personal estático de **Jorge Acebes** desplegado en **GitHub Pages** (`https://jorgeacebes.github.io`):
 
-1. **Utilidades matemáticas y PRNG**:
-   - `clamp(v, min, max)`: limitación de rango numérico.
-   - `hs(str)`: hash numérico determinista para cadenas.
-   - `rng(seed)`: generador pseudoaleatorio determinista para formas reproducibles.
-2. **Contenido (`RAW`)**:
-   - Estructura de categorías (`cats`), proyectos (`projs`) y elementos (`items`, separados por `|`).
-   - Soporta orbes heterogéneos: orbes terminales (hojas) y orbes ramificados conviven en el mismo nivel.
-   - Define tonos cromáticos (`hue`) y familias visuales SVG (`styles`).
-3. **Árbol orgánico y disposición**:
-   - `mkNode`: creación de nodos con semilla propia `n.R()`.
-   - `placeKids`: distribución angular en abanico con relajación anti-solape.
-   - `grow`, `orbit`: oscilación suave en arco de cada nodo alrededor de su padre (velocidad proporcional a `sqrt(S)`).
-   - Cada nodo mantiene posición viva `(x, y)` y base `(bx, by)`.
-4. **Imágenes flotantes del panel y herencia recursiva**:
-   - `photosOf(n)`: si el nodo tiene fotos directas, las utiliza; si es un nodo padre/intermedio, recolecta recursivamente capturas de sus orbes inferiores (`proyectos/.../captura.png`); en ausencia de fotos, genera SVG procedurales (`plate`, `sky`, `ridge`, `wave`, `plot`, `bokeh`).
-5. **Motor de Sonido (Web Audio API)**:
-   - Dron único polifónico con 4 osciladores.
-   - **Glissando continuo**: al cambiar de nodo la frecuencia se desliza (`setTargetAtTime`), sin campanadas ni reinicios bruscos.
-   - Respeto a las políticas de autoplay de navegadores (arranque tras primera interacción).
-   - Tecla `M`: conmuta silencio sin alterar la interfaz visual.
-6. **Núcleo de la Aplicación (IIFE)**:
-   - **Placa de Chladni**: `stepPlate`, `seedParticles`. Ecuación:
-     $$f(u,v) = \cos(A\pi u)\cos(B\pi v) - \cos(B\pi u)\cos(A\pi v)$$
-     Descenso Newton hacia líneas nodales ($f=0$).
-   - **Puntero e interacción**: radio de acción corto (56 px escritorio / 38 px móvil). Sin arrastre masivo ni efectos globales.
-   - **Cámara (`cam={tx,ty,z}`)**: zoom anclado al nodo objetivo (`pickDot`), histéresis de foco en `findFocus`, amortiguación y retorno suave al centro (`constrain`).
-   - **Doble clic**: abrir orbe y desplegar panel si estaba cerrado (`openPanelIfShut`).
-   - **Dibujo**: renderizado condicional por clave de cambio (`netKey`). Solo puntos con texto; sin líneas entre nodos ni estelas.
-   - **Botones**:
-     - `.ctl .btns`: `#bSnd` (icono sonido / silenciar).
-     - `#panel .acts`: botón subir nivel primero (icono retorno U-turn), botón centrar segundo (icono retícula), seguidos de enlaces y APKs.
-   - **Deep Linking**: `updateHash` y `findNodeByHash` para compartir y cargar cualquier orbe mediante hash en la URL.
+- **Framework**: [Astro](https://astro.build/) `^5.7.0` (`output: 'static'`, `trailingSlash: 'ignore'`).
+- **Tipado**: TypeScript estricto (`extends: astro/tsconfigs/strict`).
+- **Estilos**: CSS plano en `src/styles/tally.css` (sin Tailwind ni frameworks CSS).
+- **Fuentes**: Google Sans vía Google Fonts CDN (con fuentes del sistema como reserva).
+- **Idiomas (i18n)**: Bilingüe `es` / `en`. El HTML se renderiza por defecto en inglés (`en`) como fallback universal y un script en línea en `<head>` detecta `navigator.languages` para activar español (`es`) cuando el navegador está en español, actualizando `document.documentElement.lang` y los atributos `data-i18n-es`, `data-i18n-aria-es` y `data-i18n-placeholder-es`.
+- **Despliegue**: Automático mediante `.github/workflows/deploy.yml` al hacer push a `main` (Node 22, `npm ci`, `npm run build`, despliegue de `dist/` a GitHub Pages).
 
 ---
 
-## 3. Subdominios Técnicos y Especializaciones
+## 2. Estructura del Repositorio
 
-Cuando un agente trabaje en un área concreta, debe respetar estas directrices:
-
-### A. Árbol y Cámara (`arbol-camara`)
-- **Dominio**: `mkNode`, `placeKids`, `orbit`, `zoomAt`, `pickDot`, `findFocus`, `constrain`, `drift`, `flyTo`, `updateHash`, `findNodeByHash`.
-- **Regla de oro**: Siempre usar `n.R()` (semilla del nodo), nunca `Math.random()` en la geometría o distribución.
-- Sin funcionalidad de arrastre (drag/pan).
-- Doble clic abre el orbe y abre el panel si estaba cerrado (`openPanelIfShut`).
-
-### B. Placa de Chladni y Arena (`arena-chladni`)
-- **Dominio**: `stepPlate`, `seedParticles`, mapa `inter`.
-- **Regla de oro**: Todo grano recolocado se encaja mediante iteraciones de Newton en una línea nodal **antes** de renderizarse para evitar ruido visible.
-- Límite estricto de 6.500 partículas, un solo `fill()` o trazo por fotograma en lienzo a escala 1×.
-- En reposo no hay generación espontánea de granos. Difusión activa continua solo durante `shake > 0.05` o cambios de dimensiones.
-
-### C. Sonido Web Audio (`audio`)
-- **Dominio**: `ensureAC`, `startDrone`, `stopDrone`, `setSound`, listener de `keydown`.
-- **Regla de oro**: Un solo dron continuo. Al cambiar de nodo, transición suave de frecuencias con `setTargetAtTime`.
-- Modos `(n, m)` y frecuencias `freq` únicos para cada orbe. Atajo `M` conmuta el silencio.
-
-### D. Control de Calidad y Pruebas (`qa-visual`)
-- Ejecución de las pruebas automatizadas:
-  ```bash
-  python tests/smoke.py
-  python tests/verify_features.py
-  ```
-- Comprobar que imprime `escritorio OK`, `móvil OK` y todas las pruebas de características pasan con 0 errores de consola.
-
-### E. Ingesta y Clasificación de Contenido (`organizador-proyectos`)
-- **Dominio**: Carpeta `proyectos/`, script `sync_content.py`, script `capture_projects.py` y script `organize_project.py`.
-- **Regla innegociable de fidelidad de contenido**:
-  - **NUNCA inventar subcategorías, sub-orbes ni elementos ficticios**.
-  - Si un proyecto no contiene subcarpetas reales en su interior, **es el último eslabón (orbe terminal hoja)**.
-- **Herencia de fotos**: los nodos no terminales heredan las fotos de sus descendientes terminales (`photosOf`).
-- **Capturas automáticas**: `python capture_projects.py` genera capturas reales mediante Playwright para proyectos sin fotos.
+```text
+.github/workflows/deploy.yml   # CI/CD: build Astro y deploy a GitHub Pages
+astro.config.mjs               # Configuración de Astro (site, output, i18n)
+package.json                   # Scripts npm (dev, build, preview, astro)
+tsconfig.json                  # Configuración TypeScript estricta
+AGENTS.md                      # Especificación universal para agentes de IA
+CLAUDE.md                      # Guía adaptada para Claude Code
+README.md                      # Documentación general del repositorio
+src/
+├── data/site.ts               # Fuente única de verdad: textos ES/EN, PROJECTS, TIMELINE, sociales
+├── layouts/SiteLayout.astro   # Layout base, SEO/OG, cabecera, footer social, i18n y desbloqueo /lab/
+├── pages/
+│   ├── index.astro            # Inicio (/): titular + 4 proyectos destacados (públicos)
+│   ├── projects.astro         # Proyectos (/projects/): filtros por categoría, búsqueda y vista privada
+│   ├── timeline.astro         # Trayectoria (/timeline/): formación, experiencia, voluntariado y distinciones
+│   └── lab.astro              # Lab privado (/lab/): noindex, proyectos privados y activación de sesión
+└── styles/tally.css           # Hoja de estilos global (minimalista, clara, responsive)
+public/
+├── apps/                      # Mini-aplicaciones web independientes (HTML + datos.js + icon.svg)
+│   ├── headsup/
+│   ├── led/
+│   ├── random/
+│   ├── renfe/
+│   └── README.md
+├── proyectos/                 # Recursos descargables y documentación de proyectos (PDF, capturas, exe, etc.)
+├── favicon.svg
+├── google1a776ad5cd116f8b.html# Verificación de Google Search Console
+├── manifest.webmanifest       # Metadatos PWA
+├── robots.txt                 # Reglas de rastreo (Disallow: /lab/) y referencia al sitemap
+└── sitemap.xml                # Sitemap con /, /projects/ y /timeline/
+tests/
+└── verify_tally.py            # Suite de verificación con Playwright sobre dist/
+```
 
 ---
 
+## 3. Reglas y Convenciones del Proyecto
 
-### F. Aplicaciones y Herramientas Aisladas (pps/)
-- Cada herramienta vive en su propia subcarpeta independiente (pps/<herramienta>/index.html):
-  - pps/headsup/index.html: Heads Up (controles táctiles swipe/botones en pantalla y teclado flechas arriba/abajo).
-  - pps/bingo/index.html: Bingo para conocerse (editor de frases, PDF con jsPDF y modo interactivo en pantalla).
-  - pps/random/index.html: Aleatoriedad (dados, monedas, generador de equipos y orden).
-  - pps/alfabetos/index.html: Generador de alfabetos (glifos cifrados y exportación a PDF).
-  - pps/renfe/index.html: Cercanías Renfe (horarios en tiempo real y reloj dinámico).
-  - pps/diccionario/index.html: Diccionario personal (búsqueda instantánea y tarjetas de definición).
-  - pps/led/index.html: Letrero LED (pantalla completa, animaciones y selector de color).
-  - pps/qr/index.html: QR de contacto (generador de vCard y descarga PNG).
-- **Aislamiento estricto**: Cada app es autónoma. No existe ninguna cabecera ni llamada a showView('home') de la web antigua.
-- **Pruebas de aplicaciones**: Ejecutar python tests/test_isolated_apps.py para verificar funcionamiento en escritorio y móvil.
+1. **Fuente única de contenido (`src/data/site.ts`)**:
+   - Todo texto visible, proyecto (`PROJECTS`), hito (`TIMELINE`) y red social (`SITE.socials`) debe definirse en `src/data/site.ts` con versiones `es` y `en` (`Localized`).
+   - Los enlaces de redes sociales activos son **4**: YouTube, GitHub, LinkedIn y X (no añadir TikTok).
+2. **Interfaz limpia (verificada por tests)**:
+   - No incluir caracteres de flecha (`→`, `↗`) en el texto visible.
+   - No incluir texto `"Abrir"` en botones/tarjetas de proyecto.
+   - Sin desbordamiento horizontal en escritorio (`1440×900`) ni móvil (`390×844`).
+3. **Privacidad y modo `/lab/`**:
+   - Las páginas públicas (`/`, `/projects/`, `/timeline/`) **no deben enlazar nunca a `/lab/`**.
+   - `/lab/` debe mantener `noindex={true}` (`<meta name="robots" content="noindex, nofollow" />`) y permanecer excluida en `public/robots.txt` y `public/sitemap.xml`.
+   - El estado de desbloqueo privado vive en `sessionStorage` bajo la clave `ja_lab` (`'1'`).
+   - **Gesto secreto**: 5 toques en `#brandLogo` (en menos de 2 segundos) alternan `ja_lab`, muestran `#labToast` y disparan el evento `ja:lab-change`. En `/projects/`, cuando está desbloqueado, se muestran los proyectos privados y aparecen las pestañas `games` y `apps`.
+   - Visitar `/lab/` también activa `sessionStorage.setItem('ja_lab', '1')`.
+4. **Aplicaciones independientes (`public/apps/`)**:
+   - Cada app vive en su propia carpeta autocontenida (`index.html`, `datos.js`, `icon.svg`) sin dependencias compartidas ni referencias al layout principal de Astro.
+   - Apps actuales: `headsup`, `led`, `random`, `renfe`.
+5. **SEO y GitHub Pages**:
+   - Mantener las etiquetas `canonical`, Open Graph, Twitter Card y `google-site-verification` en `SiteLayout.astro`.
+   - Al añadir nuevas páginas públicas, actualizar `public/sitemap.xml`.
 
-## 4. Trampas Conocidas (Known Pitfalls)
+---
 
-1. **Reinicio involuntario del Canvas**: Cambiar `canvas.width` o `canvas.height` vacía el búfer de dibujo. Por eso `layout(true)` preserva las dimensiones del lienzo de la arena.
-2. **Captura de eventos en `#crumbs`**: `#crumbs` debe tener siempre `width: max-content` para no interceptar el scroll ni los eventos de rueda en toda la franja superior.
-3. **Escala de `dotR`**: Si el punto central escala sin cota durante el zoom, oculta a sus propios nodos hijos.
-4. **Semillas y determinismo**: Cualquier número aleatorio en la disposición del mapa debe derivar de `n.R()` para garantizar que el mapa sea reproducible.
-5. **Inicialización y Hash**: Ejecutar `layout()` antes de aplicar el foco de un hash inicial para que `Dm`, `z0`, `zmin` y `zmax` estén calculados y no sobreescriban `cam.z`.
+## 4. Comandos y Verificación Obligatoria
+
+```bash
+# Desarrollo local
+npm run dev
+
+# Compilación de producción (genera dist/)
+npm run build
+
+# Previsualización local de dist/
+npm run preview
+
+# Verificación automatizada con Playwright (requiere dist/ compilado)
+python tests/verify_tally.py
+```
+
+`tests/verify_tally.py` levanta un servidor HTTP temporal sobre `dist/` y comprueba en escritorio (`1440×900`) y móvil (`390×844`):
+- Carga sin errores de consola ni `pageerror`.
+- Ausencia de overflow horizontal, flechas (`→`, `↗`), texto `"Abrir"` y enlaces a TikTok.
+- Exactamente 4 enlaces sociales en `.profiles`.
+- Inicio (`/`): idioma `es`, titular esperado, 4 elementos en `.work-grid` y sin enlaces a `/lab/`.
+- Proyectos (`/projects/`): 6 públicos bloqueados (sin pestañas `games`/`apps`), 17 tras 5 toques en `#brandLogo` (con pestañas `games`/`apps`) y vuelta a 6 al repetir los 5 toques.
+- Trayectoria (`/timeline/`): 12 hitos, 1 destacado (`is-highlight`) y filtrado por `award` (3 elementos).
+- Lab (`/lab/`): `noindex`, 11 proyectos privados.
+- Idioma de reserva: contexto `fr-FR` renderiza en `en`.
+- Debe imprimir `desktop OK` y `mobile OK`.
