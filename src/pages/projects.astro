@@ -1,0 +1,165 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { PROJECTS, SITE } from '../data/site';
+
+const projectsJson = JSON.stringify(PROJECTS);
+const copyJson = JSON.stringify({
+  es: {
+    all: SITE.projectsPage.all.es,
+    cats: {
+      physics: SITE.projectsPage.cats.physics.es,
+      tools: SITE.projectsPage.cats.tools.es,
+      games: SITE.projectsPage.cats.games.es,
+      apps: SITE.projectsPage.cats.apps.es,
+    },
+    privateTag: SITE.labPage.privateTag.es,
+  },
+  en: {
+    all: SITE.projectsPage.all.en,
+    cats: {
+      physics: SITE.projectsPage.cats.physics.en,
+      tools: SITE.projectsPage.cats.tools.en,
+      games: SITE.projectsPage.cats.games.en,
+      apps: SITE.projectsPage.cats.apps.en,
+    },
+    privateTag: SITE.labPage.privateTag.en,
+  },
+});
+---
+
+<SiteLayout active="projects" title="Projects">
+  <main class="view">
+    <div>
+      <h1 class="section-title" data-i18n-en={SITE.projectsPage.title.en} data-i18n-es={SITE.projectsPage.title.es}>
+        {SITE.projectsPage.title.en}
+      </h1>
+      <p class="section-lead" data-i18n-en={SITE.projectsPage.lead.en} data-i18n-es={SITE.projectsPage.lead.es}>
+        {SITE.projectsPage.lead.en}
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-row" id="projFilters" role="tablist"></div>
+      <input
+        class="search-input"
+        id="projSearch"
+        type="search"
+        autocomplete="off"
+        placeholder={SITE.projectsPage.searchPlaceholder.en}
+        data-i18n-placeholder-es={SITE.projectsPage.searchPlaceholder.es}
+        aria-label={SITE.projectsPage.searchLabel.en}
+        data-i18n-aria-es={SITE.projectsPage.searchLabel.es}
+      />
+    </div>
+
+    <div class="proj-grid" id="projGrid"></div>
+    <p
+      class="empty-msg"
+      id="projEmpty"
+      hidden
+      data-i18n-en={SITE.projectsPage.empty.en}
+      data-i18n-es={SITE.projectsPage.empty.es}
+    >
+      {SITE.projectsPage.empty.en}
+    </p>
+  </main>
+
+  <script is:inline define:vars={{ projectsJson, copyJson }}>
+    (function () {
+      var lang = window.__JA_LANG__ || 'en';
+      var ALL_PROJECTS = JSON.parse(projectsJson);
+      var COPY = JSON.parse(copyJson)[lang];
+      var CAT_ORDER = ['physics', 'tools', 'games', 'apps'];
+
+      var filtersEl = document.getElementById('projFilters');
+      var gridEl = document.getElementById('projGrid');
+      var emptyEl = document.getElementById('projEmpty');
+      var searchEl = document.getElementById('projSearch');
+
+      var activeCat = 'all';
+
+      function isUnlocked() {
+        try {
+          return sessionStorage.getItem('ja_lab') === '1';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function esc(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getVisiblePool() {
+        var unlocked = isUnlocked();
+        return ALL_PROJECTS.filter(function (p) {
+          return unlocked || !p.private;
+        });
+      }
+
+      function render() {
+        var pool = getVisiblePool();
+        var availableCats = CAT_ORDER.filter(function (cat) {
+          return pool.some(function (p) { return p.cat === cat; });
+        });
+
+        if (activeCat !== 'all' && availableCats.indexOf(activeCat) === -1) {
+          activeCat = 'all';
+        }
+
+        var tabs = ['all'].concat(availableCats);
+        filtersEl.innerHTML = tabs.map(function (c) {
+          var label = c === 'all' ? COPY.all : COPY.cats[c];
+          var on = c === activeCat;
+          return '<button class="filter-btn' + (on ? ' is-active' : '') + '" type="button" data-cat="' + c + '" role="tab" aria-selected="' + on + '">' + esc(label) + '</button>';
+        }).join('');
+
+        var q = (searchEl.value || '').trim().toLowerCase();
+        var list = pool.filter(function (p) {
+          var okCat = activeCat === 'all' || p.cat === activeCat;
+          var hay = (p.name.es + ' ' + p.name.en + ' ' + p.desc.es + ' ' + p.desc.en + ' ' + p.type + ' ' + COPY.cats[p.cat]).toLowerCase();
+          return okCat && (!q || hay.indexOf(q) !== -1);
+        });
+
+        emptyEl.hidden = list.length > 0;
+        gridEl.innerHTML = list.map(function (p) {
+          var name = p.name[lang];
+          var desc = p.desc[lang];
+          var inner =
+            '<div class="proj-meta">' +
+              '<span>' + esc(COPY.cats[p.cat]) + '</span>' +
+              '<span class="proj-meta-right">' +
+                (p.private ? '<span class="proj-priv">' + esc(COPY.privateTag) + '</span>' : '') +
+                '<span class="proj-type">' + esc(p.type) + '</span>' +
+              '</span>' +
+            '</div>' +
+            '<h3>' + esc(name) + '</h3>' +
+            '<p>' + esc(desc) + '</p>';
+
+          if (p.href) {
+            var attrs = 'href="' + esc(encodeURI(p.href)) + '"';
+            if (p.download) attrs += ' download="' + esc(p.download) + '"';
+            else if (p.external) attrs += ' target="_blank" rel="noopener noreferrer"';
+            return '<a class="proj-card" data-private="' + (p.private ? '1' : '0') + '" ' + attrs + '>' + inner + '</a>';
+          }
+          return '<div class="proj-card" data-private="' + (p.private ? '1' : '0') + '">' + inner + '</div>';
+        }).join('');
+      }
+
+      filtersEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-cat]');
+        if (!btn) return;
+        activeCat = btn.getAttribute('data-cat');
+        render();
+      });
+
+      searchEl.addEventListener('input', render);
+      window.addEventListener('ja:lab-change', render);
+      render();
+    })();
+  </script>
+</SiteLayout>

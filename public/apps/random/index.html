@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<title>Aleatoriedad</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --ink: #151514;
+    --muted: #8b8a84;
+    --line: #dddbd4;
+    --accent: #b5532f;
+    --on-ink: #f4f3ef;
+    --radius: 14px;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #131312;
+        --surface: #1b1b19;
+        --ink: #ecebe5;
+        --muted: #7d7c76;
+        --line: #2b2b28;
+        --accent: #dc8c66;
+        --on-ink: #131312;
+    }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    padding: calc(env(safe-area-inset-top) + 1.5rem) 1.1rem calc(env(safe-area-inset-bottom) + 1.5rem);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+textarea { -webkit-user-select: text; user-select: text; }
+.app { width: 100%; max-width: 460px; margin: auto; }
+header { text-align: center; margin-bottom: 1.8rem; }
+h1 {
+    font-weight: 300;
+    font-size: 1.05rem;
+    letter-spacing: .5em;
+    text-transform: uppercase;
+    padding-left: .5em;
+}
+.sub { color: var(--muted); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; margin-top: .4rem; }
+
+/* Pestañas */
+.tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 2rem;
+}
+.tabs .pill {
+    position: absolute;
+    top: 4px; bottom: 4px; left: 4px;
+    width: calc((100% - 8px) / 4);
+    background: var(--ink);
+    border-radius: 999px;
+    transform: translateX(calc(var(--i, 0) * 100%));
+    transition: transform .45s var(--ease);
+}
+.tab {
+    position: relative; z-index: 1;
+    background: none; border: 0;
+    padding: .7rem 0;
+    font: 600 .68rem/1 'Instrument Sans', sans-serif;
+    letter-spacing: .14em; text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .3s;
+}
+.tab.active { color: var(--on-ink); }
+
+/* Panel */
+.panel { animation: panelIn .5s var(--ease) both; }
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+.stage {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 250px;
+    gap: 1.4rem;
+}
+.result {
+    min-height: 2rem;
+    font-size: 1.05rem; font-weight: 600;
+    letter-spacing: .3em; text-transform: uppercase; padding-left: .3em;
+    text-align: center;
+}
+.result.pop { animation: pop .5s var(--ease); }
+@keyframes pop { 0% { opacity: 0; transform: scale(.85); } 100% { opacity: 1; transform: none; } }
+.result small { display: block; color: var(--muted); font-weight: 400; font-size: .68rem; letter-spacing: .2em; margin-top: .2rem; }
+
+/* Moneda */
+.coin-wrap { perspective: 900px; height: 150px; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+.coin-lift { transform-style: preserve-3d; }
+.coin {
+    position: relative; width: 120px; height: 120px;
+    transform-style: preserve-3d;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+.coin .face {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: .95rem; letter-spacing: .2em; padding-left: .2em;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border: 2px solid var(--ink);
+    background: var(--surface);
+    color: var(--ink);
+}
+.coin .face::after {
+    content: ''; position: absolute; inset: 8px; border-radius: 50%;
+    border: 1px solid var(--line);
+}
+.coin .back { transform: rotateY(180deg); background: var(--ink); color: var(--on-ink); }
+.coin .back::after { border-color: color-mix(in srgb, var(--on-ink) 30%, transparent); }
+.coin-shadow {
+    position: absolute; bottom: -10px; left: 50%;
+    width: 90px; height: 10px; margin-left: -45px;
+    border-radius: 50%; background: var(--ink); opacity: .12;
+    filter: blur(5px);
+}
+.stats { display: flex; gap: 1.6rem; color: var(--muted); font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; }
+.stats b { color: var(--ink); font-weight: 600; margin-left: .3em; }
+
+/* Dados */
+.dice-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; min-height: 92px; align-items: center; }
+.die {
+    width: 84px; height: 84px;
+    border: 2px solid var(--ink); border-radius: 18px;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.2rem; font-weight: 400;
+    cursor: pointer; user-select: none; -webkit-user-select: none;
+    font-variant-numeric: tabular-nums;
+}
+.dice-row.many .die { width: 68px; height: 68px; font-size: 1.8rem; border-radius: 15px; }
+.die.rolling { animation: tumble .42s linear infinite; }
+@keyframes tumble {
+    0%   { transform: rotate(0) translateY(0); }
+    25%  { transform: rotate(-14deg) translateY(-12px); }
+    50%  { transform: rotate(10deg) translateY(0); }
+    75%  { transform: rotate(-6deg) translateY(-6px); }
+    100% { transform: rotate(0) translateY(0); }
+}
+.die.land { animation: land .5s var(--ease); }
+@keyframes land { 0% { transform: scale(1.18) rotate(6deg); } 100% { transform: none; } }
+.die.max { border-color: var(--accent); color: var(--accent); }
+
+/* Controles */
+.controls { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-bottom: .4rem; }
+.chip {
+    background: none; border: 1px solid var(--line); color: var(--muted);
+    border-radius: 999px; padding: .42rem .85rem;
+    font: 600 .7rem/1 'Instrument Sans', sans-serif; letter-spacing: .08em;
+    cursor: pointer; transition: all .25s;
+}
+.chip.on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1rem 0; }
+.label { font-size: .68rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.stepper { display: flex; align-items: center; gap: .2rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.stepper button {
+    width: 34px; height: 34px; border-radius: 50%; border: 0;
+    background: none; color: var(--ink); font-size: 1.1rem; cursor: pointer;
+    transition: background .2s;
+}
+.stepper button:active { background: var(--line); }
+.stepper span { min-width: 2rem; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+textarea {
+    width: 100%; min-height: 128px; resize: vertical;
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px; font: 400 .95rem/1.6 'Instrument Sans', sans-serif;
+    outline: none; transition: border-color .25s;
+}
+textarea:focus { border-color: var(--ink); }
+textarea::placeholder { color: var(--muted); }
+.count { text-align: right; font-size: .66rem; letter-spacing: .15em; color: var(--muted); text-transform: uppercase; margin-top: .4rem; min-height: 1rem; }
+
+.btn {
+    width: 100%; margin-top: 1rem;
+    background: var(--ink); color: var(--on-ink);
+    border: 0; border-radius: var(--radius);
+    padding: 1rem 1rem;
+    font: 600 .78rem/1 'Instrument Sans', sans-serif; letter-spacing: .22em; text-transform: uppercase;
+    cursor: pointer;
+    transition: transform .2s var(--ease), opacity .2s;
+}
+.btn:active { transform: scale(.975); }
+.btn:disabled { opacity: .5; }
+.btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); margin-top: .6rem; }
+
+/* Resultados en lista */
+.out { margin-top: 1.6rem; display: grid; gap: .7rem; }
+.team {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 14px 16px;
+    opacity: 0; animation: rise .6s var(--ease) forwards;
+}
+.team h3 { font-size: .66rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); margin-bottom: .5rem; display: flex; justify-content: space-between; }
+.team h3 span { color: var(--muted); }
+.team ul { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+.team li { border: 1px solid var(--line); border-radius: 999px; padding: .25rem .75rem; font-size: .88rem; }
+.order { list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.order li {
+    display: flex; align-items: baseline; gap: 1rem;
+    padding: .8rem 1rem; border-bottom: 1px solid var(--line);
+    opacity: 0; animation: rise .55s var(--ease) forwards;
+}
+.order li:last-child { border-bottom: 0; }
+.order li i { font-style: normal; color: var(--accent); font-weight: 600; font-size: .75rem; letter-spacing: .1em; min-width: 1.6rem; font-variant-numeric: tabular-nums; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.4rem);
+    transform: translate(-50%, 20px); opacity: 0;
+    background: var(--ink); color: var(--on-ink);
+    padding: .65rem 1.2rem; border-radius: 999px;
+    font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 600;
+    transition: all .4s var(--ease); pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.hint { text-align: center; color: var(--muted); font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; margin-top: 1.4rem; }
+
+@media (hover: hover) {
+    .chip:hover { border-color: var(--ink); color: var(--ink); }
+    .chip.on:hover { color: var(--on-ink); }
+    .btn.ghost:hover { border-color: var(--ink); }
+    .btn:not(.ghost):hover { opacity: .88; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; animation-delay: 0ms !important; }
+}
+@media (hover: none) { .hint.kbd { display: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+    <nav class="tabs" id="tabs" role="tablist">
+        <span class="pill"></span>
+        <button class="tab active" data-tab="coin" role="tab">Moneda</button>
+        <button class="tab" data-tab="dice" role="tab">Dados</button>
+        <button class="tab" data-tab="teams" role="tab">Equipos</button>
+        <button class="tab" data-tab="order" role="tab">Orden</button>
+    </nav>
+
+    <main id="view"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="datos.js"></script>
+<script>
+(function () {
+    'use strict';
+    const CFG = window.RANDOM_CONFIG || {};
+    const FACES = (CFG.coinFaces && CFG.coinFaces.length >= 2) ? CFG.coinFaces : ['CARA', 'CRUZ'];
+    const DICE_OPTS = CFG.diceOptions || [4, 6, 8, 10, 12, 20];
+    const MAX_DICE = CFG.maxDice || 4;
+    const TABS = ['coin', 'dice', 'teams', 'order'];
+
+    const S = {
+        tab: 'coin',
+        busy: false,
+        coinRot: 0,
+        coinStats: [0, 0],
+        sides: DICE_OPTS.includes(CFG.diceSides) ? CFG.diceSides : 6,
+        diceCount: 1,
+        teams: Math.max(2, CFG.defaultTeams || 2)
+    };
+
+    const view = document.getElementById('view');
+    const tabsEl = document.getElementById('tabs');
+    const toastEl = document.getElementById('toast');
+
+    /* ---------- Utilidades ---------- */
+    function rnd(n) {
+        const a = new Uint32Array(1);
+        const lim = Math.floor(4294967296 / n) * n;
+        do { crypto.getRandomValues(a); } while (a[0] >= lim);
+        return a[0] % n;
+    }
+    function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = rnd(i + 1);
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+    const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const store = {
+        get(k, d) { try { const v = localStorage.getItem('rnd.' + k); return v === null ? d : v; } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem('rnd.' + k, v); } catch (e) {} }
+    };
+    function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => toastEl.classList.remove('show'), 1600);
+    }
+    async function copy(text) {
+        try { await navigator.clipboard.writeText(text); }
+        catch (e) {
+            const t = document.createElement('textarea');
+            t.value = text; document.body.appendChild(t); t.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            t.remove();
+        }
+        toast('Copiado');
+    }
+    const readNames = () => (document.getElementById('names')?.value || '')
+        .split('\n').map(s => s.trim()).filter(Boolean);
+
+    /* ---------- Render por pestaña ---------- */
+    function render() {
+        S.busy = false;
+        tabsEl.style.setProperty('--i', TABS.indexOf(S.tab));
+        tabsEl.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === S.tab));
+        const views = { coin: viewCoin, dice: viewDice, teams: viewTeams, order: viewOrder };
+        view.innerHTML = '<section class="panel"></section>';
+        views[S.tab](view.firstChild);
+    }
+
+    /* Moneda */
+    function viewCoin(p) {
+        p.innerHTML = `
+            <div class="stage">
+                <div class="coin-wrap">
+                    <div class="coin-lift" id="lift">
+                        <div class="coin" id="coin" style="transform: rotateY(${S.coinRot}deg)">
+                            <div class="face front">${esc(FACES[0])}</div>
+                            <div class="face back">${esc(FACES[1])}</div>
+                        </div>
+                    </div>
+                    <div class="coin-shadow" id="shadow"></div>
+                </div>
+                <div class="result" id="res"></div>
+            </div>
+            <button class="btn" id="go">Lanzar moneda</button>`;
+        document.getElementById('coin').onclick = flipCoin;
+        document.getElementById('go').onclick = flipCoin;
+    }
+    async function flipCoin() {
+        if (S.busy) return; S.busy = true;
+        const coin = document.getElementById('coin'), lift = document.getElementById('lift'),
+              shadow = document.getElementById('shadow'), res = document.getElementById('res'), go = document.getElementById('go');
+        go.disabled = true; res.textContent = ''; res.classList.remove('pop');
+        const face = rnd(2);
+        const base = Math.floor(S.coinRot / 360) * 360;
+        const target = base + 360 * (4 + rnd(3)) + (face ? 180 : 0);
+        const dur = reduced() ? 10 : 1500;
+        buzz(12);
+        lift.animate([
+            { transform: 'translateY(0) scale(1)' },
+            { transform: 'translateY(-90px) scale(1.18)', offset: .5 },
+            { transform: 'translateY(0) scale(1)' }
+        ], { duration: dur, easing: 'cubic-bezier(.3,.1,.4,1)' });
+        shadow.animate([
+            { transform: 'scale(1)', opacity: .12 },
+            { transform: 'scale(.55)', opacity: .05, offset: .5 },
+            { transform: 'scale(1)', opacity: .12 }
+        ], { duration: dur, easing: 'ease-in-out' });
+        const a = coin.animate([
+            { transform: `rotateY(${S.coinRot}deg)` },
+            { transform: `rotateY(${target}deg)` }
+        ], { duration: dur, easing: 'cubic-bezier(.25,.6,.3,1)', fill: 'forwards' });
+        await a.finished.catch(() => {});
+        coin.style.transform = `rotateY(${target}deg)`;
+        a.cancel();
+        S.coinRot = target;
+        res.textContent = FACES[face];
+        res.classList.add('pop');
+        buzz(25);
+        go.disabled = false; S.busy = false;
+    }
+
+    /* Dados */
+    function viewDice(p) {
+        p.innerHTML = `
+            <div class="row">
+                <span class="label">Cantidad</span>
+                <div class="stepper"><button id="minus" aria-label="Menos">−</button><span id="dc">${S.diceCount}</span><button id="plus" aria-label="Más">+</button></div>
+            </div>
+            <div class="stage" style="min-height:200px">
+                <div class="dice-row" id="row"></div>
+                <div class="result" id="res"></div>
+            </div>
+            <button class="btn" id="go">Lanzar</button>`;
+        drawDice(Array(S.diceCount).fill('?'));
+        const setCount = d => {
+            if (S.busy) return;
+            S.diceCount = Math.min(MAX_DICE, Math.max(1, S.diceCount + d));
+            document.getElementById('dc').textContent = S.diceCount;
+            drawDice(Array(S.diceCount).fill('?'));
+            document.getElementById('res').textContent = '';
+        };
+        document.getElementById('minus').onclick = () => setCount(-1);
+        document.getElementById('plus').onclick = () => setCount(1);
+        document.getElementById('go').onclick = rollDice;
+    }
+    function drawDice(vals) {
+        const row = document.getElementById('row');
+        row.className = 'dice-row' + (vals.length > 2 ? ' many' : '');
+        row.innerHTML = vals.map((v, i) => `<div class="die" data-i="${i}">${v}</div>`).join('');
+        row.querySelectorAll('.die').forEach(d => d.onclick = rollDice);
+    }
+    async function rollDice() {
+        if (S.busy) return; S.busy = true;
+        const go = document.getElementById('go'), res = document.getElementById('res');
+        const dice = [...document.querySelectorAll('#row .die')];
+        go.disabled = true; res.textContent = ''; res.classList.remove('pop');
+        dice.forEach((d, i) => { d.classList.remove('max', 'land'); d.style.animationDelay = (i * 60) + 'ms'; d.classList.add('rolling'); });
+        buzz(15);
+        const finals = dice.map(() => rnd(S.sides) + 1);
+        const ticks = reduced() ? 1 : 12;
+        for (let t = 0; t < ticks; t++) {
+            dice.forEach(d => d.textContent = rnd(S.sides) + 1);
+            await wait(60 + t * 9);
+        }
+        dice.forEach((d, i) => {
+            d.classList.remove('rolling'); d.style.animationDelay = '';
+            d.textContent = finals[i];
+            void d.offsetWidth;
+            d.classList.add('land');
+            if (finals[i] === S.sides && S.sides > 2) d.classList.add('max');
+        });
+        const sum = finals.reduce((a, b) => a + b, 0);
+        res.innerHTML = finals.length > 1 ? `Total ${sum}<small>${finals.join(' + ')}</small>` : `Número ${sum}`;
+        res.classList.add('pop');
+        buzz(25);
+        go.disabled = false; S.busy = false;
+    }
+
+    /* Equipos */
+    function namesBox(p, ph) {
+        p.insertAdjacentHTML('afterbegin', `
+            <textarea id="names" placeholder="${ph}" spellcheck="false"></textarea>
+            <div class="count" id="count"></div>`);
+        const ta = document.getElementById('names');
+        ta.value = store.get('names', '');
+        const upd = () => {
+            store.set('names', ta.value);
+            const n = readNames().length;
+            document.getElementById('count').textContent = n ? `${n} ${n === 1 ? 'elemento' : 'elementos'}` : '';
+        };
+        ta.oninput = upd; upd();
+    }
+    function viewTeams(p) {
+        p.innerHTML = `
+            <div class="row">
+                <span class="label">Nº de equipos</span>
+                <div class="stepper"><button id="minus" aria-label="Menos">−</button><span id="tc">${S.teams}</span><button id="plus" aria-label="Más">+</button></div>
+            </div>
+            <button class="btn" id="go">Generar equipos</button>
+            <div class="out" id="out"></div>`;
+        namesBox(p, 'Un nombre por línea…');
+        const set = d => { S.teams = Math.min(20, Math.max(2, S.teams + d)); document.getElementById('tc').textContent = S.teams; };
+        document.getElementById('minus').onclick = () => set(-1);
+        document.getElementById('plus').onclick = () => set(1);
+        document.getElementById('go').onclick = makeTeams;
+    }
+    function makeTeams() {
+        const names = readNames(), out = document.getElementById('out');
+        if (names.length < S.teams) { toast(`Se necesitan al menos ${S.teams} nombres`); buzz([30, 40, 30]); return; }
+        const teams = Array.from({ length: S.teams }, () => []);
+        shuffle(names).forEach((n, i) => teams[i % S.teams].push(n));
+        out.innerHTML = teams.map((t, i) => `
+            <div class="team" style="animation-delay:${i * 90}ms">
+                <h3>Equipo ${i + 1}<span>${t.length}</span></h3>
+                <ul>${t.map(n => `<li>${esc(n)}</li>`).join('')}</ul>
+            </div>`).join('') + `<button class="btn ghost" id="cp">Copiar resultado</button>`;
+        document.getElementById('cp').onclick = () =>
+            copy(teams.map((t, i) => `Equipo ${i + 1}: ${t.join(', ')}`).join('\n'));
+        buzz(20);
+        out.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+
+    /* Orden */
+    function viewOrder(p) {
+        p.innerHTML = `
+            <button class="btn" id="go">Generar orden aleatorio</button>
+            <div class="out" id="out"></div>`;
+        namesBox(p, 'Un elemento por línea…');
+        document.getElementById('go').onclick = makeOrder;
+    }
+    function makeOrder() {
+        const items = readNames(), out = document.getElementById('out');
+        if (items.length < 2) { toast('Se necesitan al menos 2 elementos'); buzz([30, 40, 30]); return; }
+        const list = shuffle(items);
+        out.innerHTML = `<ol class="order">${list.map((n, i) =>
+            `<li style="animation-delay:${Math.min(i, 14) * 70}ms"><i>${String(i + 1).padStart(2, '0')}</i>${esc(n)}</li>`).join('')}</ol>
+            <button class="btn ghost" id="cp">Copiar resultado</button>`;
+        document.getElementById('cp').onclick = () => copy(list.map((n, i) => `${i + 1}. ${n}`).join('\n'));
+        buzz(20);
+        out.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+
+    /* ---------- Eventos globales ---------- */
+    tabsEl.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+        if (S.tab === b.dataset.tab) return;
+        S.tab = b.dataset.tab; render();
+    });
+    document.addEventListener('keydown', e => {
+        if (e.code !== 'Space') return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'BUTTON') return;
+        if (S.tab === 'coin') { e.preventDefault(); flipCoin(); }
+        else if (S.tab === 'dice') { e.preventDefault(); rollDice(); }
+    });
+
+    render();
+})();
+</script>
+</body>
+</html>

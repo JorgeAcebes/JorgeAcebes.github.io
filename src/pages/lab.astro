@@ -1,0 +1,53 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { PROJECTS, SITE } from '../data/site';
+
+const privateProjects = PROJECTS.filter((p) => p.private);
+---
+
+<SiteLayout active="lab" noindex={true} title="Lab">
+  <main class="view">
+    <div>
+      <h1 class="section-title" data-i18n-en={SITE.labPage.title.en} data-i18n-es={SITE.labPage.title.es}>
+        {SITE.labPage.title.en}
+      </h1>
+      <p class="section-lead" data-i18n-en={SITE.labPage.lead.en} data-i18n-es={SITE.labPage.lead.es}>
+        {SITE.labPage.lead.en}
+      </p>
+    </div>
+
+    <div class="proj-grid">
+      {privateProjects.map((p) => {
+        const inner = (
+          <>
+            <div class="proj-meta">
+              <span data-i18n-en={SITE.projectsPage.cats[p.cat].en} data-i18n-es={SITE.projectsPage.cats[p.cat].es}>
+                {SITE.projectsPage.cats[p.cat].en}
+              </span>
+              <span class="proj-type">{p.type}</span>
+            </div>
+            <h3 data-i18n-en={p.name.en} data-i18n-es={p.name.es}>{p.name.en}</h3>
+            <p data-i18n-en={p.desc.en} data-i18n-es={p.desc.es}>{p.desc.en}</p>
+          </>
+        );
+        return p.href ? (
+          <a
+            class="proj-card"
+            href={encodeURI(p.href)}
+            target={p.external ? '_blank' : undefined}
+            rel={p.external ? 'noopener noreferrer' : undefined}
+            download={p.download}
+          >
+            {inner}
+          </a>
+        ) : (
+          <div class="proj-card">{inner}</div>
+        );
+      })}
+    </div>
+  </main>
+
+  <script is:inline>
+    try { sessionStorage.setItem('ja_lab', '1'); } catch (e) {}
+  </script>
+</SiteLayout>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131312" media="(prefers-color-scheme: dark)">
+<title>Cercanías</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --ink: #151514;
+    --muted: #8b8a84;
+    --line: #dddbd4;
+    --accent: #b5532f;
+    --on-ink: #f4f3ef;
+    --radius: 14px;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #131312;
+        --surface: #1b1b19;
+        --ink: #ecebe5;
+        --muted: #7d7c76;
+        --line: #2b2b28;
+        --accent: #dc8c66;
+        --on-ink: #131312;
+    }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html { background: var(--bg); }
+body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    padding: calc(env(safe-area-inset-top) + 1.5rem) 1.1rem calc(env(safe-area-inset-bottom) + 1.5rem);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+input { -webkit-user-select: text; user-select: text; }
+button { font-family: inherit; }
+.app { width: 100%; max-width: 460px; margin: auto; }
+
+/* Reloj */
+.clock { text-align: center; margin-bottom: 2.2rem; animation: panelIn .6s var(--ease) both; }
+.time { font-size: 3.2rem; line-height: 1; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.time .s { font-size: 1.3rem; color: var(--muted); margin-left: .2em; }
+.date { margin-top: .7rem; color: var(--muted); font-size: .68rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; padding-left: .2em; }
+
+/* Botones */
+.btn {
+    width: 100%;
+    background: var(--ink); color: var(--on-ink);
+    border: 0; border-radius: var(--radius);
+    padding: 1rem;
+    font: 600 .78rem/1.25 'Instrument Sans', sans-serif; letter-spacing: .22em; text-transform: uppercase;
+    cursor: pointer;
+    transition: transform .2s var(--ease), opacity .2s, border-color .2s;
+}
+.btn:active { transform: scale(.975); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+.btn.small { width: auto; padding: .8rem 1.1rem; font-size: .68rem; letter-spacing: .18em; }
+.routes { display: grid; gap: .6rem; margin-bottom: 1.4rem; }
+.route {
+    position: relative; padding: 1.1rem 2.8rem 1.1rem 1.3rem; text-align: center;
+    opacity: 0; animation: rise .6s var(--ease) forwards;
+}
+.route svg { position: absolute; right: 1.1rem; top: 50%; margin-top: -8px; opacity: .6; }
+.empty { text-align: center; color: var(--muted); font-size: .7rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; padding: 1.6rem 0 2.2rem; line-height: 1.8; }
+
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Hoja de configuración */
+.sheet {
+    position: fixed; inset: 0; z-index: 10;
+    background: var(--bg);
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    visibility: hidden; opacity: 0; transform: translateY(24px);
+    transition: opacity .4s var(--ease), transform .5s var(--ease), visibility 0s .5s;
+}
+.sheet.show { visibility: visible; opacity: 1; transform: none; transition: opacity .4s var(--ease), transform .5s var(--ease), visibility 0s; }
+.sheet-in { max-width: 460px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 1.5rem) 1.1rem calc(env(safe-area-inset-bottom) + 2rem); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.4rem; }
+.label { font-size: .68rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.list { display: grid; gap: .7rem; margin-bottom: 1.6rem; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.row-card.rise { opacity: 0; animation: rise .55s var(--ease) forwards; animation-delay: var(--d, 0ms); }
+.field {
+    width: 100%;
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 10px;
+    padding: .7rem .85rem;
+    font: 500 1rem/1.3 'Instrument Sans', sans-serif;
+    outline: none; transition: border-color .25s;
+}
+.field:focus { border-color: var(--ink); }
+.field::placeholder { color: var(--muted); font-weight: 400; }
+.meta { margin: .55rem 0 0; color: var(--muted); font-size: .62rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.tools { display: flex; justify-content: flex-end; gap: .4rem; margin-top: .6rem; }
+.ib {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 1px solid var(--line); background: none; color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background .2s, opacity .2s, transform .2s var(--ease);
+}
+.ib:active { background: var(--line); transform: scale(.92); }
+.ib:disabled { opacity: .28; cursor: default; }
+.ib.del { color: var(--accent); }
+
+.add h2 { margin-bottom: .9rem; }
+.add .field { margin-bottom: .6rem; }
+.url-row { display: flex; gap: .5rem; margin-bottom: .6rem; }
+.url-row .field { margin: 0; flex: 1; min-width: 0; }
+.url-row .btn { flex: none; }
+.preview { min-height: 1.4rem; margin-bottom: .6rem; font-size: .68rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; line-height: 1.5; }
+.preview.ok { color: var(--ink); }
+.preview.err { color: var(--accent); }
+.preview.ok::before { content: '✓  '; color: var(--accent); }
+.how { margin: .2rem 0 1rem; font-size: .9rem; color: var(--muted); }
+.how summary { list-style: none; cursor: pointer; font-size: .64rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; padding: .3rem 0; }
+.how summary::-webkit-details-marker { display: none; }
+.how summary::before { content: '+  '; color: var(--accent); }
+.how[open] summary::before { content: '–  '; }
+.how ol { padding: .4rem 0 .2rem 1.2rem; line-height: 1.7; }
+.how a { color: var(--ink); text-underline-offset: 3px; }
+.foot { margin-top: 1.6rem; text-align: center; }
+.link-btn { background: none; border: 0; color: var(--muted); font: 600 .64rem/1 'Instrument Sans', sans-serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: .8rem; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Aviso */
+.toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.4rem); z-index: 20;
+    transform: translate(-50%, 20px); opacity: 0;
+    background: var(--ink); color: var(--on-ink);
+    padding: .65rem 1.2rem; border-radius: 999px;
+    display: flex; align-items: center; gap: 1rem; white-space: nowrap;
+    font-size: .7rem; letter-spacing: .15em; text-transform: uppercase; font-weight: 600;
+    transition: all .4s var(--ease); pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.act { pointer-events: auto; }
+.toast button { background: none; border: 0; color: var(--accent); font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; padding: .2rem 0; filter: brightness(1.15); }
+
+@media (hover: hover) {
+    .btn:not(.ghost):not(:disabled):hover { opacity: .88; }
+    .btn.ghost:hover { border-color: var(--ink); }
+    .ib:not(:disabled):hover { border-color: var(--ink); }
+    .link-btn:hover { color: var(--ink); }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; animation-delay: 0ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+    <section class="clock">
+        <div class="time"><span id="hm">--:--</span><span class="s" id="ss">:--</span></div>
+        <div class="date" id="date"></div>
+    </section>
+
+    <div class="routes" id="routes"></div>
+
+    <button class="btn ghost" id="open-config">Configurar trayectos</button>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Trayectos">
+    <div class="sheet-in">
+        <div class="sheet-head">
+            <span class="label">Mis trayectos</span>
+            <button class="btn small" id="close-config">Listo</button>
+        </div>
+
+        <div class="list" id="list"></div>
+
+        <div class="card add">
+            <h2 class="label">Añadir trayecto</h2>
+            <div class="url-row">
+                <input class="field" id="url" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="URL de horarios de Renfe">
+                <button class="btn ghost small" id="paste" type="button">Pegar</button>
+            </div>
+            <div class="preview" id="preview"></div>
+            <input class="field" id="newName" type="text" maxlength="60" autocomplete="off" placeholder="Nombre (opcional)">
+            <details class="how">
+                <summary>¿Cómo obtengo la URL?</summary>
+                <ol>
+                    <li>Abre los <a href="https://www.renfe.com/es/es/cercanias/cercanias-madrid/horarios" target="_blank" rel="noopener">horarios de Cercanías Madrid</a>.</li>
+                    <li>Elige origen y destino y pulsa «Buscar».</li>
+                    <li>Copia la dirección del navegador y pégala aquí.</li>
+                </ol>
+            </details>
+            <button class="btn" id="add" disabled>Añadir trayecto</button>
+        </div>
+
+        <div class="foot"><button class="link-btn" id="restore">Restaurar por defecto</button></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+<script src="datos.js"></script>
+<script>
+(function () {
+    'use strict';
+    const KEY = 'renfe.routes.v2', OLD_KEY = 'renfe_routes';
+    const EASE = 'cubic-bezier(.22, 1, .36, 1)';
+    const BASE = 'https://www.renfe.com/es/es/cercanias/cercanias-madrid/horarios#/listado';
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, '0');
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+    const dec = s => { try { return decodeURIComponent(s || ''); } catch (e) { return s || ''; } };
+    const uid = () => 'r_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    const ICON = {
+        up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+        down: '<path d="M12 5v14M5 12l7 7 7-7"/>',
+        swap: '<path d="M7 7h13M16 3l4 4-4 4M17 17H4M8 13l-4 4 4 4"/>',
+        x: '<path d="M6 6l12 12M18 6L6 18"/>',
+        ext: '<path d="M7 17L17 7M8 7h9v9"/>'
+    };
+    const svg = (k, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+    /* ---------- Datos ---------- */
+    function norm(r, i) {
+        return {
+            id: r.id || uid() + i,
+            name: (r.name || '').trim(),
+            originText: dec(r.originText),
+            originValue: String(r.originValue || ''),
+            destinationText: dec(r.destinationText),
+            destinationValue: String(r.destinationValue || '')
+        };
+    }
+    const fromObj = o => Array.isArray(o)
+        ? o.map(norm)
+        : Object.entries(o || {}).map(([k, v], i) => norm(Object.assign({}, v, { id: k }), i));
+    const defaults = () => fromObj(window.RENFE_DEFAULT_ROUTES);
+
+    let routes;
+    try {
+        const v2 = JSON.parse(localStorage.getItem(KEY));
+        if (Array.isArray(v2)) routes = v2.map(norm);
+        else {
+            const old = JSON.parse(localStorage.getItem(OLD_KEY));
+            routes = (old && Object.keys(old).length) ? fromObj(old) : defaults();
+        }
+    } catch (e) { routes = defaults(); }
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(routes)); } catch (e) {} };
+
+    /* ---------- Aviso ---------- */
+    const toastEl = $('toast'), toastMsg = $('toast-msg');
+    function toast(msg, action) {
+        toastMsg.textContent = msg;
+        const old = toastEl.querySelector('button'); if (old) old.remove();
+        toastEl.classList.toggle('act', !!action);
+        if (action) {
+            const b = document.createElement('button');
+            b.textContent = action.label;
+            b.onclick = () => { toastEl.classList.remove('show'); action.fn(); };
+            toastEl.appendChild(b);
+        }
+        toastEl.classList.add('show');
+        clearTimeout(toast.t);
+        toast.t = setTimeout(() => toastEl.classList.remove('show'), action ? 4500 : 1900);
+    }
+
+    /* ---------- Reloj ---------- */
+    function tick() {
+        const n = new Date();
+        $('hm').textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+        $('ss').textContent = `:${pad(n.getSeconds())}`;
+        $('date').textContent = n.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    tick(); setInterval(tick, 1000);
+
+    /* ---------- Pantalla principal ---------- */
+    let firstRender = true;
+    function renderRoutes() {
+        const box = $('routes');
+        if (!routes.length) {
+            box.innerHTML = '<div class="empty">Sin trayectos guardados<br>Añade el primero en configuración</div>';
+            return;
+        }
+        box.innerHTML = '';
+        routes.forEach((r, i) => {
+            const b = document.createElement('button');
+            b.className = 'btn route';
+            b.style.animationDelay = (firstRender ? 120 + i * 80 : 0) + 'ms';
+            if (!firstRender) { b.style.opacity = 1; b.style.animation = 'none'; }
+            b.innerHTML = `${esc(r.name || routeLabel(r))}${svg('ext')}`;
+            b.onclick = () => launch(r);
+            box.appendChild(b);
+        });
+        firstRender = false;
+    }
+    const routeLabel = r => `${r.originText || '?'} → ${r.destinationText || '?'}`;
+    function launch(r) {
+        const n = new Date();
+        const d = `${pad(n.getDate())}-${pad(n.getMonth() + 1)}-${n.getFullYear()}`;
+        const t = encodeURIComponent(`${pad(n.getHours())}:${pad(n.getMinutes())}`);
+        const parts = (r.name || '').split('→');
+        const oTxt = encodeURIComponent(r.originText || (parts[0] || '').trim());
+        const dTxt = encodeURIComponent(r.destinationText || (parts[1] || '').trim());
+        const url = `${BASE}?tripType=station&originInputValue=${r.originValue}&originInputText=${oTxt}` +
+            `&destinationInputValue=${r.destinationValue}&destinationInputText=${dTxt}` +
+            `&tripPreferences=todas&whenToDepartType=1&deptDate=${d}&deptTime=${t}`;
+        buzz(12);
+        window.open(url, '_blank', 'noopener');
+    }
+
+    /* ---------- Hoja de configuración ---------- */
+    const sheet = $('sheet'), list = $('list');
+
+    function renderList(opts) {
+        opts = opts || {};
+        list.innerHTML = routes.map((r, i) => `
+            <div class="card row-card${opts.all || opts.newId === r.id ? ' rise' : ''}" data-id="${esc(r.id)}" style="--d:${opts.all ? i * 60 : 0}ms">
+                <input class="field name" value="${esc(r.name)}" maxlength="60" spellcheck="false" aria-label="Nombre del trayecto">
+                ${r.originText && r.destinationText ? `<p class="meta">${esc(r.originText)} → ${esc(r.destinationText)}</p>` : ''}
+                <div class="tools">
+                    <button class="ib" data-act="up" aria-label="Subir" ${i === 0 ? 'disabled' : ''}>${svg('up')}</button>
+                    <button class="ib" data-act="down" aria-label="Bajar" ${i === routes.length - 1 ? 'disabled' : ''}>${svg('down')}</button>
+                    <button class="ib" data-act="swap" aria-label="Añadir trayecto inverso" ${hasInverse(r) ? 'disabled' : ''}>${svg('swap')}</button>
+                    <button class="ib del" data-act="del" aria-label="Eliminar">${svg('x')}</button>
+                </div>
+            </div>`).join('');
+    }
+    function flip(mutate) {
+        const first = new Map([...list.children].map(el => [el.dataset.id, el.getBoundingClientRect().top]));
+        mutate();
+        if (reduced()) return;
+        [...list.children].forEach(el => {
+            const f = first.get(el.dataset.id);
+            if (f == null) return;
+            const d = f - el.getBoundingClientRect().top;
+            if (d) el.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 400, easing: EASE });
+        });
+    }
+    const refresh = () => { save(); renderList(); renderRoutes(); };
+
+    function move(id, dir) {
+        const i = routes.findIndex(r => r.id === id), j = i + dir;
+        if (i < 0 || j < 0 || j >= routes.length) return;
+        flip(() => { [routes[i], routes[j]] = [routes[j], routes[i]]; refresh(); });
+        buzz(8);
+    }
+    const isInverse = (a, b) => (a.originValue && b.originValue)
+        ? a.originValue === b.destinationValue && a.destinationValue === b.originValue
+        : a.originText === b.destinationText && a.destinationText === b.originText;
+    const hasInverse = r => routes.some(x => x !== r && isInverse(r, x));
+    function swap(id) {
+        const i = routes.findIndex(x => x.id === id); if (i < 0) return;
+        const r = routes[i];
+        if (hasInverse(r)) { toast('Ya existe el trayecto inverso'); return; }
+        const inv = {
+            id: uid(),
+            name: r.name.includes('→')
+                ? r.name.split('→').map(s => s.trim()).reverse().join(' → ')
+                : `${r.destinationText} → ${r.originText}`,
+            originText: r.destinationText, originValue: r.destinationValue,
+            destinationText: r.originText, destinationValue: r.originValue
+        };
+        flip(() => { routes.splice(i + 1, 0, inv); save(); renderList({ newId: inv.id }); renderRoutes(); });
+        const el = list.querySelector(`[data-id="${inv.id}"]`);
+        if (el) el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' });
+        buzz(12);
+        toast('Trayecto inverso añadido', { label: 'Deshacer', fn: () => { routes = routes.filter(x => x.id !== inv.id); refresh(); } });
+    }
+    function remove(id) {
+        const i = routes.findIndex(r => r.id === id); if (i < 0) return;
+        const [r] = routes.splice(i, 1);
+        refresh(); buzz(15);
+        toast('Trayecto eliminado', { label: 'Deshacer', fn: () => { routes.splice(i, 0, r); refresh(); } });
+    }
+
+    list.addEventListener('click', e => {
+        const b = e.target.closest('button[data-act]'); if (!b || b.disabled) return;
+        const id = b.closest('.row-card').dataset.id, act = b.dataset.act;
+        if (act === 'up') move(id, -1);
+        else if (act === 'down') move(id, 1);
+        else if (act === 'swap') swap(id);
+        else if (act === 'del') remove(id);
+    });
+    list.addEventListener('change', e => {
+        if (!e.target.classList.contains('name')) return;
+        const r = routes.find(x => x.id === e.target.closest('.row-card').dataset.id); if (!r) return;
+        r.name = e.target.value.trim() || routeLabel(r);
+        e.target.value = r.name;
+        save(); renderRoutes();
+    });
+
+    function openSheet() {
+        renderList({ all: true });
+        sheet.classList.add('show');
+        sheet.setAttribute('aria-hidden', 'false');
+        sheet.scrollTop = 0;
+        document.documentElement.style.overflow = 'hidden';
+    }
+    function closeSheet() {
+        sheet.classList.remove('show');
+        sheet.setAttribute('aria-hidden', 'true');
+        document.documentElement.style.overflow = '';
+        if (document.activeElement) document.activeElement.blur();
+    }
+    $('open-config').onclick = openSheet;
+    $('close-config').onclick = closeSheet;
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('show')) closeSheet(); });
+
+    /* ---------- Añadir por URL ---------- */
+    const urlIn = $('url'), nameIn = $('newName'), preview = $('preview'), addBtn = $('add');
+    let parsed = null, nameDirty = false;
+
+    function parseUrl(raw) {
+        const s = raw.trim();
+        if (!s) return { state: 'empty' };
+        if (!/renfe\.com/i.test(s)) return { state: 'err', msg: 'La dirección debe ser de renfe.com' };
+        const q = s.includes('?') ? s.slice(s.lastIndexOf('?') + 1) : '';
+        const p = new URLSearchParams(q);
+        const r = {
+            originValue: p.get('originInputValue') || '', originText: p.get('originInputText') || '',
+            destinationValue: p.get('destinationInputValue') || '', destinationText: p.get('destinationInputText') || ''
+        };
+        if (!r.originValue || !r.destinationValue || !r.originText || !r.destinationText)
+            return { state: 'err', msg: 'No hay estaciones en esta dirección. Cópiala después de pulsar «Buscar».' };
+        return { state: 'ok', route: r };
+    }
+    function onUrl() {
+        const res = parseUrl(urlIn.value);
+        parsed = res.state === 'ok' ? res.route : null;
+        preview.className = 'preview' + (res.state === 'ok' ? ' ok' : res.state === 'err' ? ' err' : '');
+        preview.textContent = res.state === 'ok' ? routeLabel(res.route) : (res.msg || '');
+        if (parsed && !nameDirty) nameIn.value = routeLabel(parsed);
+        if (!parsed && !nameDirty) nameIn.value = '';
+        addBtn.disabled = !parsed;
+    }
+    urlIn.addEventListener('input', onUrl);
+    nameIn.addEventListener('input', () => { nameDirty = nameIn.value.trim() !== ''; });
+    $('paste').onclick = async () => {
+        try {
+            urlIn.value = await navigator.clipboard.readText();
+            onUrl();
+        } catch (e) { toast('Pega la URL en el campo'); urlIn.focus(); }
+    };
+    addBtn.onclick = () => {
+        if (!parsed) return;
+        if (routes.some(r => r.originValue === parsed.originValue && r.destinationValue === parsed.destinationValue)) {
+            toast('Ese trayecto ya existe'); buzz([30, 40, 30]); return;
+        }
+        const r = Object.assign({ id: uid(), name: nameIn.value.trim() || routeLabel(parsed) }, parsed);
+        routes.push(r);
+        save(); renderRoutes(); renderList({ newId: r.id });
+        urlIn.value = ''; nameIn.value = ''; nameDirty = false; onUrl();
+        list.lastElementChild && list.lastElementChild.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'nearest' });
+        buzz(15); toast('Trayecto añadido');
+    };
+
+    $('restore').onclick = () => {
+        const prev = routes;
+        routes = defaults();
+        refresh();
+        toast('Valores por defecto', { label: 'Deshacer', fn: () => { routes = prev; refresh(); } });
+    };
+
+    renderRoutes();
+})();
+</script>
+</body>
+</html>

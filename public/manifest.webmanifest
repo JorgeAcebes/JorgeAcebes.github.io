@@ -1,0 +1,17 @@
+{
+  "name": "Jorge Acebes",
+  "short_name": "Jorge Acebes",
+  "description": "Estudié física en Madrid y ahora estudio datos e IA. Construyo pequeñas herramientas para las cosas que quiero hacer yo mismo.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

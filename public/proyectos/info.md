@@ -1,0 +1,1 @@
+Espacio personal organizado como una placa de Chladni. Cada categoría y proyecto forma una rama armónica con su propio centro y geometría. Acércate a un orbe para explorarlo en detalle.

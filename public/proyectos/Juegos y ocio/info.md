@@ -1,0 +1,1 @@
+Juegos de mesa, dinámicas de grupo, traductores de símbolos y herramientas de entretenimiento.

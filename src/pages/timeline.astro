@@ -1,0 +1,82 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { SITE, TIMELINE } from '../data/site';
+
+const tlJson = JSON.stringify(TIMELINE);
+const catsJson = JSON.stringify({
+  es: { all: SITE.timelinePage.all.es, ...Object.fromEntries(Object.entries(SITE.timelinePage.cats).map(([k, v]) => [k, v.es])) },
+  en: { all: SITE.timelinePage.all.en, ...Object.fromEntries(Object.entries(SITE.timelinePage.cats).map(([k, v]) => [k, v.en])) },
+});
+---
+
+<SiteLayout active="timeline" title="Timeline">
+  <main class="view">
+    <div>
+      <h1 class="section-title" data-i18n-en={SITE.timelinePage.title.en} data-i18n-es={SITE.timelinePage.title.es}>
+        {SITE.timelinePage.title.en}
+      </h1>
+      <p class="section-lead" data-i18n-en={SITE.timelinePage.lead.en} data-i18n-es={SITE.timelinePage.lead.es}>
+        {SITE.timelinePage.lead.en}
+      </p>
+    </div>
+
+    <div class="toolbar">
+      <div class="filter-row" id="tlFilters" role="tablist"></div>
+    </div>
+
+    <div class="timeline" id="tlList"></div>
+  </main>
+
+  <script is:inline define:vars={{ tlJson, catsJson }}>
+    (function () {
+      var lang = window.__JA_LANG__ || 'en';
+      var ITEMS = JSON.parse(tlJson);
+      var CATS = JSON.parse(catsJson)[lang];
+      var ORDER = ['all', 'education', 'work', 'volunteering', 'award'];
+      var filtersEl = document.getElementById('tlFilters');
+      var listEl = document.getElementById('tlList');
+      var activeCat = 'all';
+
+      function esc(s) {
+        return String(s || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function render() {
+        filtersEl.innerHTML = ORDER.map(function (c) {
+          var on = c === activeCat;
+          return '<button class="filter-btn' + (on ? ' is-active' : '') + '" type="button" data-tcat="' + c + '" role="tab" aria-selected="' + on + '">' + esc(CATS[c]) + '</button>';
+        }).join('');
+
+        var filtered = ITEMS.filter(function (it) {
+          return activeCat === 'all' || it.cat === activeCat;
+        });
+
+        listEl.innerHTML = filtered.map(function (it) {
+          return '<article class="tl-item' + (it.highlight ? ' is-highlight' : '') + '">' +
+            '<div class="tl-date">' + esc(it.date[lang]) + '</div>' +
+            '<div class="tl-rail"><span class="tl-dot"></span></div>' +
+            '<div class="tl-content">' +
+              '<span class="tl-kicker">' + esc(CATS[it.cat]) + '</span>' +
+              '<h3>' + esc(it.title[lang]) + '</h3>' +
+              '<div class="tl-org">' + esc(it.org[lang]) + '</div>' +
+              '<p class="tl-desc">' + esc(it.desc[lang]) + '</p>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      filtersEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-tcat]');
+        if (!btn) return;
+        activeCat = btn.getAttribute('data-tcat');
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</SiteLayout>

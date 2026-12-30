@@ -1,0 +1,7 @@
+https://github.com/JorgeAcebes/physics-cheat-sheets/blob/main/Mec%C3%A1nica%20Cu%C3%A1ntica%20Avanzada/Mec%C3%A1nica%20Cu%C3%A1ntica%20Avanzada.pdf
+https://github.com/JorgeAcebes/physics-cheat-sheets/blob/main/Relatividad%20General/Relatividad%20General.pdf
+https://github.com/JorgeAcebes/physics-cheat-sheets/blob/main/Altas%20Energ%C3%ADas/Altas%20Energ%C3%ADas.pdf
+https://github.com/JorgeAcebes/physics-cheat-sheets/blob/main/F%C3%ADsica%20At%C3%B3mica%20y%20Molecular/F%C3%ADsica%20At%C3%B3mica%20y%20Molecular.pdf
+https://github.com/JorgeAcebes/physics-cheat-sheets/blob/main/Inteligencia%20Artificial%20en%20F%C3%ADsica/Inteligencia%20Artificial%20en%20F%C3%ADsica.pdf
+https://github.com/JorgeAcebes/physics-cheat-sheets/blob/main/Matem%C3%A1ticas%20Para%20F%C3%ADsicos/Matem%C3%A1ticas%20Para%20F%C3%ADsicos.pdf
+https://github.com/JorgeAcebes/physics-cheat-sheets/blob/main/Introducci%C3%B3n%20a%20Python%20y%20Git/Introducci%C3%B3n%20a%20Python%20y%20Git.pdf

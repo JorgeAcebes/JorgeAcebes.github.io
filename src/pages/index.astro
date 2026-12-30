@@ -1,0 +1,37 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { PROJECTS, SITE } from '../data/site';
+
+const featured = PROJECTS.filter((p) => p.featured && !p.private);
+---
+
+<SiteLayout active="home">
+  <main class="view">
+    <h1 class="hero-title" data-i18n-en={SITE.headline.en} data-i18n-es={SITE.headline.es}>
+      {SITE.headline.en}
+    </h1>
+
+    <section class="work-grid" aria-label="Featured projects">
+      {featured.map((p) => {
+        const inner = (
+          <>
+            <strong data-i18n-en={p.name.en} data-i18n-es={p.name.es}>{p.name.en}</strong>
+            <span data-i18n-en={p.desc.en} data-i18n-es={p.desc.es}>{p.desc.en}</span>
+          </>
+        );
+        return p.href ? (
+          <a
+            class="work-item"
+            href={p.href}
+            target={p.external ? '_blank' : undefined}
+            rel={p.external ? 'noopener noreferrer' : undefined}
+          >
+            {inner}
+          </a>
+        ) : (
+          <div class="work-item">{inner}</div>
+        );
+      })}
+    </section>
+  </main>
+</SiteLayout>

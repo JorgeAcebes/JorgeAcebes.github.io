@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#000"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Traviesas: sobresalen de los carriles y crecen con la perspectiva -->
+    <g stroke-width="34">
+      <path d="M 136 130 H 376"/>
+      <path d="M 100 252 H 412"/>
+      <path d="M 60 392 H 452"/>
+    </g>
+    <!-- Carriles en perspectiva, bien separados -->
+    <g stroke-width="40">
+      <path d="M 110 462 L 196 62"/>
+      <path d="M 402 462 L 316 62"/>
+    </g>
+  </g>
+</svg>
