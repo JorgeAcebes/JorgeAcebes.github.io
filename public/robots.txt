@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /lab/
+
+Sitemap: https://jorgeacebes.github.io/sitemap.xml

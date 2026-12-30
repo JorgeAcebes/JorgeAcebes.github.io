@@ -10,6 +10,7 @@ interface Props {
 
 const { active, noindex = false, title } = Astro.props;
 const pageTitle = title ? `${title} — ${SITE.name}` : SITE.seoTitle.en;
+const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const toastText = JSON.stringify({
   es: { on: SITE.labPage.unlockedToast.es, off: SITE.labPage.lockedToast.es },
   en: { on: SITE.labPage.unlockedToast.en, off: SITE.labPage.lockedToast.en },
@@ -23,10 +24,12 @@ const toastText = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!noindex && canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <title>{pageTitle}</title>
     <meta name="description" content={SITE.seoDesc.en} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={SITE.seoDesc.en} />
+    {!noindex && canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={pageTitle} />
