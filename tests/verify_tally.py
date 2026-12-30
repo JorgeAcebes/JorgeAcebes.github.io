@@ -60,7 +60,7 @@ def run_suite():
                 page.wait_for_timeout(150)
                 check_clean_ui(page, f"{vp_name}:/")
                 assert page.evaluate("() => document.documentElement.lang") == "es"
-                assert "Físico." in page.locator("h1").inner_text()
+                assert "Físico, científico de datos" in page.locator("h1").inner_text()
                 assert page.locator(".work-item").count() == 4
                 work_grid_text = page.locator(".work-grid").inner_text()
                 assert "Detección de Exoplanetas" in work_grid_text, "Expected Exoplanets in featured home grid"
@@ -121,7 +121,7 @@ def run_suite():
                 page_fr.goto(f"{base}/", wait_until="domcontentloaded")
                 page_fr.wait_for_timeout(150)
                 assert page_fr.evaluate("() => document.documentElement.lang") == "en"
-                assert "Physicist." in page_fr.locator("h1").inner_text()
+                assert "Physicist, data scientist" in page_fr.locator("h1").inner_text()
                 ctx_fr.close()
 
                 print(f"{vp_name} OK")

@@ -43,12 +43,12 @@ export const SITE = {
     en: 'Jorge Acebes',
   } satisfies Localized,
   seoDesc: {
-    es: 'Físico. Científico de datos e ingeniero de Machine Learning. Me gusta construir herramientas que uso en mi día a día.',
-    en: 'Physicist. Data scientist and Machine Learning engineer. I like building tools I use in my day-to-day.',
+    es: 'Físico, científico de datos e ingeniero de Machine Learning. Construyo modelos y pequeñas herramientas para mi día a día.',
+    en: 'Physicist, data scientist, and Machine Learning engineer. I build models and small tools for my day-to-day.',
   } satisfies Localized,
   headline: {
-    es: 'Físico.\nCientífico de datos e ingeniero de Machine Learning.\nMe gusta construir herramientas que uso en mi día a día.',
-    en: 'Physicist.\nData scientist and Machine Learning engineer.\nI like building tools I use in my day-to-day.',
+    es: 'Físico, científico de datos e ingeniero de Machine Learning.\nConstruyo modelos y pequeñas herramientas para mi día a día.',
+    en: 'Physicist, data scientist, and Machine Learning engineer.\nI build models and small tools for my day-to-day.',
   } satisfies Localized,
   nav: {
     projects: { es: 'Proyectos', en: 'Projects' } satisfies Localized,
