@@ -9,7 +9,7 @@ interface Props {
 }
 
 const { active, noindex = false, title } = Astro.props;
-const pageTitle = title ? `${title} — ${SITE.name}` : SITE.seoTitle.en;
+const pageTitle = title ? `${title} - ${SITE.name}` : SITE.seoTitle.en;
 const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const toastText = JSON.stringify({
   es: { on: SITE.labPage.unlockedToast.es, off: SITE.labPage.lockedToast.es },
@@ -179,6 +179,12 @@ const toastText = JSON.stringify({
                 setTimeout(function () { location.href = '/projects/'; }, 320);
               }
             }
+          });
+        }
+
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
           });
         }
       })();

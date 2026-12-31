@@ -100,6 +100,21 @@ export const SITE = {
     lockedToast: { es: 'Modo privado oculto', en: 'Private mode hidden' } satisfies Localized,
     privateTag: { es: 'Privado', en: 'Private' } satisfies Localized,
   },
+  offlinePage: {
+    title: { es: 'Sin conexión', en: 'Offline' } satisfies Localized,
+    heading: {
+      es: 'Lo siento, sin conexión a internet.',
+      en: 'Sorry, internet not found.',
+    } satisfies Localized,
+    subtext: {
+      es: 'La página se recargará al volver a conectarte.',
+      en: 'This page will reload automatically once you are back online.',
+    } satisfies Localized,
+    retry: { es: 'Reintentar', en: 'Retry' } satisfies Localized,
+    checking: { es: 'Comprobando…', en: 'Checking…' } satisfies Localized,
+    stillOffline: { es: 'Sigue sin conexión', en: 'Still offline' } satisfies Localized,
+    logoLabel: { es: 'Logotipo de Jorge Acebes sin conexión', en: 'Jorge Acebes offline logo' } satisfies Localized,
+  },
   socials: [
     { id: 'youtube', name: 'YouTube', url: 'https://www.youtube.com/@Jorge_Acebes' },
     { id: 'github', name: 'GitHub', url: 'https://github.com/JorgeAcebes' },
@@ -198,6 +213,19 @@ export const PROJECTS: ProjectItem[] = [
       en: 'Orbital mechanics and molecular dynamics models using random walks, Monte Carlo methods, and numerical ODE and PDE solvers.',
     },
     href: 'https://github.com/JorgeAcebes/advanced-computing-uam',
+    external: true,
+    private: false,
+  },
+  {
+    id: 'supercontrol',
+    name: { es: 'SuperControl', en: 'SuperControl' },
+    cat: 'tools',
+    type: 'Python · Windows',
+    desc: {
+      es: 'Control del puntero en Windows apuntando con el dedo mediante webcam.',
+      en: 'Windows pointer control by pointing with your finger via webcam.',
+    },
+    href: 'https://github.com/JorgeAcebes/supercontrol',
     external: true,
     private: false,
   },

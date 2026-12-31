@@ -400,7 +400,7 @@ function showResults(r){
   last=r.src;
   const tot=r.ok+r.sk;
   $('rName').textContent=r.name;$('rOk').textContent=r.ok;$('rSk').textContent=r.sk;
-  $('rAcc').textContent=tot?Math.round(r.ok/tot*100)+'%':'—';$('rBest').textContent=S.rec[k]||0;
+  $('rAcc').textContent=tot?Math.round(r.ok/tot*100)+'%':'-';$('rBest').textContent=S.rec[k]||0;
   $('rNew').classList.toggle('hidden',!isNew);
   $('rList').innerHTML=r.log.length?r.log.map(l=>`<div class="rw${l.ok?'':' no'}"><span>${esc(l.w)}</span>${ic(l.ok?'ok':'no')}</div>`).join(''):'<div class="rw no">Sin palabras jugadas</div>';
   renderHome();openSheet('shRes');if(isNew)vib([20,50,20,50,30]);

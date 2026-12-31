@@ -71,7 +71,8 @@ def run_suite():
                 page.goto(f"{base}/projects/", wait_until="domcontentloaded")
                 page.wait_for_timeout(150)
                 check_clean_ui(page, f"{vp_name}:/projects-locked")
-                assert page.locator(".proj-card").count() == 6, "Expected 6 public projects"
+                assert page.locator(".proj-card").count() == 7, "Expected 7 public projects"
+                assert "SuperControl" in page.locator(".proj-grid").inner_text(), "Expected SuperControl in public projects"
                 assert page.locator('[data-cat="games"]').count() == 0, "Games tab must be hidden when locked"
                 assert page.locator('[data-cat="apps"]').count() == 0, "Apps tab must be hidden when locked"
 
@@ -79,7 +80,7 @@ def run_suite():
                 for _ in range(5):
                     page.locator("#brandLogo").click()
                 page.wait_for_timeout(200)
-                assert page.locator(".proj-card").count() == 17, "Expected 17 projects after unlock"
+                assert page.locator(".proj-card").count() == 18, "Expected 18 projects after unlock"
                 assert page.locator('[data-cat="games"]').count() == 1, "Games tab must appear when unlocked"
                 assert page.locator('[data-cat="apps"]').count() == 1, "Apps tab must appear when unlocked"
 
@@ -87,7 +88,7 @@ def run_suite():
                 for _ in range(5):
                     page.locator("#brandLogo").click()
                 page.wait_for_timeout(200)
-                assert page.locator(".proj-card").count() == 6, "Expected 6 projects after re-lock"
+                assert page.locator(".proj-card").count() == 7, "Expected 7 projects after re-lock"
                 assert page.locator('[data-cat="games"]').count() == 0
 
                 # Timeline (/timeline/)
